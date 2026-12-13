@@ -22,8 +22,7 @@ import ArkApp from '@zondax/ledger-cosmos-js'
 import { bech32 } from 'bech32'
 import { defaultOptions, DEVICE_MODELS, AMINO_JSON_TX, signup_challenge_sign_bytes, signup_vouch_sign_bytes } from './common'
 
-// @ts-ignore
-import secp256k1 from 'secp256k1/elliptic'
+import { secp256k1 } from '@noble/curves/secp256k1'
 // @ts-ignore
 import crypto from 'crypto'
 
@@ -85,18 +84,17 @@ async function reviewAndSign(m: IDeviceModel, signBytes: string, snapshot: strin
     const msgHash = Uint8Array.from(hash.update(tx).digest())
 
     const signatureDER = resp.signature
-    const signature: Uint8Array = secp256k1.signatureImport(Uint8Array.from(signatureDER))
+    const parsed = secp256k1.Signature.fromBytes(Uint8Array.from(signatureDER), 'der')
+    const signature = parsed.toBytes('compact')
 
     const pk = Uint8Array.from(respPk.compressed_pk)
 
-    const signatureOk = secp256k1.ecdsaVerify(signature, msgHash, pk)
+    const signatureOk = secp256k1.verify(signature, msgHash, pk, { lowS: true, prehash: false, format: 'compact' })
     expect(signatureOk).toEqual(true)
 
-    // The protocol refuses a signature whose s is in the upper half of the
-    // curve order. The device answers in DER; converted to r || s it is already
-    // in the lower half, so normalising it changes nothing.
+    // Check the device supplied a low-S signature before any normalisation.
+    expect(parsed.hasHighS()).toBe(false)
     expect(signature).toHaveLength(64)
-    expect(Buffer.from(secp256k1.signatureNormalize(Uint8Array.from(signature)))).toEqual(Buffer.from(signature))
 
     return { signature, pk, address: respPk.bech32_address as string }
   } finally {

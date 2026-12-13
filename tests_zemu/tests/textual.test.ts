@@ -18,18 +18,14 @@ import Zemu from '@zondax/zemu'
 // @ts-ignore
 import ArkApp from '@zondax/ledger-cosmos-js'
 import { defaultOptions, DEVICE_MODELS, tx_sign_textual, TEXTUAL_TX } from './common'
-// @ts-ignore
-import secp256k1 from 'secp256k1/elliptic'
+import { secp256k1 } from '@noble/curves/secp256k1'
 // @ts-ignore
 import crypto from 'crypto'
 jest.setTimeout(90000)
 
-// Textual mode is not available for NanoS
-const TEXTUAL_MODELS = DEVICE_MODELS.filter(m => m.name !== 'nanos')
-
 describe('Textual', function () {
   // eslint-disable-next-line jest/expect-expect
-  test.concurrent.each(TEXTUAL_MODELS)('can start and stop container', async function (m) {
+  test.concurrent.each(DEVICE_MODELS)('can start and stop container', async function (m) {
     const sim = new Zemu(m.path)
     try {
       await sim.start({ ...defaultOptions, model: m.name })
@@ -38,7 +34,7 @@ describe('Textual', function () {
     }
   })
 
-  test.concurrent.each(TEXTUAL_MODELS)('sign basic textual', async function (m) {
+  test.concurrent.each(DEVICE_MODELS)('sign basic textual', async function (m) {
     const sim = new Zemu(m.path)
     try {
       await sim.start({ ...defaultOptions, model: m.name })
@@ -71,18 +67,18 @@ describe('Textual', function () {
       const msgHash = Uint8Array.from(hash.update(tx).digest())
 
       const signatureDER = resp.signature
-      const signature = secp256k1.signatureImport(Uint8Array.from(signatureDER))
+      const signature = secp256k1.Signature.fromBytes(Uint8Array.from(signatureDER), 'der').toBytes('compact')
 
       const pk = Uint8Array.from(respPk.compressed_pk)
 
-      const signatureOk = secp256k1.ecdsaVerify(signature, msgHash, pk)
+      const signatureOk = secp256k1.verify(signature, msgHash, pk, { lowS: true, prehash: false, format: 'compact' })
       expect(signatureOk).toEqual(true)
     } finally {
       await sim.close()
     }
   })
 
-  test.concurrent.each(TEXTUAL_MODELS)('sign basic textual expert', async function (m) {
+  test.concurrent.each(DEVICE_MODELS)('sign basic textual expert', async function (m) {
     const sim = new Zemu(m.path)
     try {
       await sim.start({ ...defaultOptions, model: m.name })
@@ -118,11 +114,11 @@ describe('Textual', function () {
       const msgHash = Uint8Array.from(hash.update(tx).digest())
 
       const signatureDER = resp.signature
-      const signature = secp256k1.signatureImport(Uint8Array.from(signatureDER))
+      const signature = secp256k1.Signature.fromBytes(Uint8Array.from(signatureDER), 'der').toBytes('compact')
 
       const pk = Uint8Array.from(respPk.compressed_pk)
 
-      const signatureOk = secp256k1.ecdsaVerify(signature, msgHash, pk)
+      const signatureOk = secp256k1.verify(signature, msgHash, pk, { lowS: true, prehash: false, format: 'compact' })
       expect(signatureOk).toEqual(true)
     } finally {
       await sim.close()
