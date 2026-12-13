@@ -18,9 +18,6 @@ import Zemu, { zondaxMainmenuNavigation, ButtonKind, isTouchDevice } from '@zond
 import ArkApp from '@zondax/ledger-cosmos-js'
 import { defaultOptions, DEVICE_MODELS } from './common'
 
-// @ts-ignore
-// import secp256k1 from 'secp256k1/elliptic'
-
 jest.setTimeout(90000)
 
 describe('Standard', function () {

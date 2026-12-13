@@ -22,6 +22,7 @@
     "@zondax/zemu": "^0.69.0"
   },
   "devDependencies": {
+    "@noble/curves": "1.9.7",
     "@types/jest": "^30.0.0",
     "@typescript-eslint/eslint-plugin": "^8.59.1",
     "@typescript-eslint/parser": "^8.59.1",
@@ -35,7 +36,6 @@
     "js-sha3": "0.9.3",
     "keccak256": "^1.0.6",
     "prettier": "^3.8.3",
-    "secp256k1": "^5.0.1",
     "ts-jest": "^29.4.9",
     "ts-node": "^10.9.2",
     "typescript": "^5.9.3"
